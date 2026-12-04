@@ -1,0 +1,39 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Compiler le projet Java",
+            "type": "process",
+            "command": "powershell.exe",
+            "args": [
+                "-NoProfile",
+                "-Command",
+                "$sources = Get-ChildItem 'src\\*.java' | ForEach-Object { $_.FullName }; if ($sources.Count -eq 0) { throw 'Aucun fichier Java trouvé dans src.' }; New-Item -ItemType Directory -Force -Path 'bin' | Out-Null; & javac -d bin $sources; exit $LASTEXITCODE"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": "$javac",
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        },
+        {
+            "label": "Compiler et lancer le projet Java",
+            "type": "process",
+            "command": "java",
+            "args": [
+                "-cp",
+                "bin",
+                "Main"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "dependsOn": "Compiler le projet Java",
+            "dependsOrder": "sequence",
+            "problemMatcher": []
+        }
+    ]
+}
