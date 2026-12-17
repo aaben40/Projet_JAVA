@@ -1,10 +1,13 @@
-public abstract class Prestation {
-    private final char categorie;
+/*
+ * Auteurs : Adam Ben Amar, Ismaël Gahlouzi, Youssouf Gaye et Othman Errafyqy - BDML 2
+ */
+package stationLavage;
 
-    protected Prestation(char categorie) {
-        if (categorie != 'A' && categorie != 'B' && categorie != 'C') {
-            throw new IllegalArgumentException("La catégorie du véhicule doit être A, B ou C.");
-        }
+public class Prestation {
+
+    private char categorie;
+
+    public Prestation(char categorie) {
         this.categorie = categorie;
     }
 
@@ -12,60 +15,49 @@ public abstract class Prestation {
         return categorie;
     }
 
-    public double lavage() {
-        switch (categorie) {
-            case 'A':
-                return 20.0;
-            case 'B':
-                return 30.0;
-            case 'C':
-                return 35.0;
-            default:
-                throw new IllegalStateException("Catégorie de véhicule inconnue.");
+    public boolean categorieValide() {
+        return categorie == 'A' || categorie == 'B' || categorie == 'C';
+    }
+
+    protected double majorationLavage() {
+        if (categorie == 'B') {
+            return 1.5;
+        } else if (categorie == 'C') {
+            return 1.75;
         }
+        return 1.0;
+    }
+
+    public double lavage() {
+        return 20 * majorationLavage();
     }
 
     public double sechage() {
-        switch (categorie) {
-            case 'A':
-                return 10.0;
-            case 'B':
-                return 10.5;
-            case 'C':
-                return 11.0;
-            default:
-                throw new IllegalStateException("Catégorie de véhicule inconnue.");
+        if (categorie == 'B') {
+            return 10 * 1.05;
+        } else if (categorie == 'C') {
+            return 10 * 1.10;
         }
+        return 10;
     }
 
     public double prelavage() {
-        switch (categorie) {
-            case 'A':
-                return 5.0;
-            case 'B':
-                return 7.5;
-            case 'C':
-                return 8.75;
-            default:
-                throw new IllegalStateException("Catégorie de véhicule inconnue.");
-        }
+        return 5 * majorationLavage();
     }
 
-    protected double nettoyageInterieur() {
-        return categorie == 'C' ? 40.0 : 30.0;
+    public double prixInterieur() {
+        if (categorie == 'C') {
+            return 40;
+        }
+        return 30;
     }
 
-    public abstract double nettoyage();
-
-    protected static double verifierMontant(double montant, String description) {
-        if (Double.isNaN(montant) || Double.isInfinite(montant) || montant < 0.0) {
-            throw new IllegalArgumentException(description + " doit être un montant positif ou nul.");
-        }
-        return montant;
+    public double nettoyage() {
+        return lavage() + sechage();
     }
 
     @Override
     public String toString() {
-        return "Prestation{categorie=" + categorie + "}";
+        return "Prestation de base, catégorie " + categorie + ", prix : " + nettoyage() + " €";
     }
 }
