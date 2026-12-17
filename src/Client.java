@@ -1,70 +1,57 @@
-import java.util.Objects;
+/*
+ * Auteurs : Adam Ben Amar, Ismaël Gahlouzi, Youssouf Gaye et Othman Errafyqy - BDML 2
+ */
+package stationLavage;
 
 public class Client {
-    private final int numeroClient;
-    private final String nom;
-    private final String numeroTelephone;
-    private final String adresseElectronique;
 
-    public Client(int numeroClient, String nom, String numeroTelephone) {
-        this(numeroClient, nom, numeroTelephone, null);
+    private int numero;
+    private String nom;
+    private String telephone;
+    private String email;
+
+    public Client(int numero, String nom, String telephone) {
+        this.numero = numero;
+        this.nom = nom;
+        this.telephone = telephone;
+        this.email = null;
     }
 
-    public Client(int numeroClient, String nom, String numeroTelephone, String adresseElectronique) {
-        if (numeroClient <= 0) {
-            throw new IllegalArgumentException("Le numéro de client doit être positif.");
-        }
-        this.numeroClient = numeroClient;
-        this.nom = texteObligatoire(nom, "Le nom");
-        this.numeroTelephone = texteObligatoire(numeroTelephone, "Le numéro de téléphone");
-        this.adresseElectronique = adresseElectronique == null || adresseElectronique.trim().isEmpty()
-                ? null : adresseElectronique.trim();
+    public Client(int numero, String nom, String telephone, String email) {
+        this(numero, nom, telephone);
+        this.email = email;
     }
 
-    private static String texteObligatoire(String valeur, String nomChamp) {
-        Objects.requireNonNull(valeur, nomChamp + " ne peut pas être null.");
-        String resultat = valeur.trim();
-        if (resultat.isEmpty()) {
-            throw new IllegalArgumentException(nomChamp + " ne peut pas être vide.");
-        }
-        return resultat;
-    }
-
-    public int getNumeroClient() {
-        return numeroClient;
+    public int getNumero() {
+        return numero;
     }
 
     public String getNom() {
         return nom;
     }
 
-    public String getNumeroTelephone() {
-        return numeroTelephone;
+    public String getTelephone() {
+        return telephone;
     }
 
-    public String getAdresseElectronique() {
-        return adresseElectronique;
+    public String getEmail() {
+        return email;
     }
 
     public boolean placerApres(Client autre) {
-        Objects.requireNonNull(autre, "Le client à comparer ne peut pas être null.");
-        int comparaisonNom = nom.compareToIgnoreCase(autre.nom);
-        if (comparaisonNom != 0) {
-            return comparaisonNom > 0;
+        int comparaison = this.nom.compareTo(autre.nom);
+        if (comparaison == 0) {
+            comparaison = this.telephone.compareTo(autre.telephone);
         }
-        int comparaisonNomCasse = nom.compareTo(autre.nom);
-        if (comparaisonNomCasse != 0) {
-            return comparaisonNomCasse > 0;
-        }
-        return numeroTelephone.compareTo(autre.numeroTelephone) > 0;
+        return comparaison > 0;
     }
 
     @Override
     public String toString() {
-        return "Client{numeroClient=" + numeroClient
-                + ", nom='" + nom + '\''
-                + ", numeroTelephone='" + numeroTelephone + '\''
-                + ", adresseElectronique='" + (adresseElectronique == null ? "non renseignée" : adresseElectronique)
-                + "'}";
+        String texte = "Client n°" + numero + " : " + nom + ", tél. " + telephone;
+        if (email != null) {
+            texte = texte + ", email : " + email;
+        }
+        return texte;
     }
 }
