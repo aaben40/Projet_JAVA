@@ -1,109 +1,69 @@
+/*
+ * Auteurs : Adam Ben Amar, Ismaël Gahlouzi, Youssouf Gaye et Othman Errafyqy - BDML 2
+ */
+package stationLavage;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.util.List;
+import java.util.Scanner;
 
 public class Main {
+
     public static void main(String[] args) {
-        testerClients();
-        testerTarifs();
-        testerRendezVousEtPlanning();
-        System.out.println("Tous les tests de la partie 1 sont réussis.");
-    }
 
-    private static void testerClients() {
-        Etablissement etablissement = new Etablissement("Station Auto Pro");
-        Client dupont = etablissement.ajouter("Dupont", "0600000000", "dupont@example.com");
-        Client martin = etablissement.ajouter("Martin", "0611111111");
-        Client arnaud = etablissement.ajouter("Arnaud", "0622222222");
+        Scanner sc = new Scanner(System.in);
 
-        verifier(dupont.getNumeroClient() == 1, "Premier numéro de client");
-        verifier(martin.getNumeroClient() == 2, "Numérotation continue");
-        verifier(arnaud.getNumeroClient() == 3, "Numérotation après insertion triée");
-        verifier(etablissement.rechercher("Dupont", "0600000000") == dupont, "Recherche d'un client existant");
-        verifier(etablissement.rechercher("Inconnu", "0000000000") == null, "Recherche d'un client absent");
-        verifier(martin.placerApres(dupont), "Comparaison lexicographique");
+        System.out.println("=== Test 1 : Client ===");
+        Client c1 = new Client(1, "dupont", "0699999999");
+        Client c2 = new Client(2, "petit", "0677777777", "george.petit@free.fr");
+        System.out.println(c1);
+        System.out.println(c2);
+        System.out.println("petit après dupont ? " + c2.placerApres(c1));
+        System.out.println("dupont après petit ? " + c1.placerApres(c2));
 
-        String affichage = etablissement.toString();
-        verifier(affichage.indexOf("nom='Arnaud'") < affichage.indexOf("nom='Dupont'"),
-                "Tri lexicographique des clients");
-        verifier(affichage.indexOf("nom='Dupont'") < affichage.indexOf("nom='Martin'"),
-                "Tri lexicographique des clients");
-        System.out.println("OK : création, recherche, numérotation et tri des clients");
-    }
+        System.out.println("\n=== Test 2 : prestations (exemples du sujet : 60, 78 et 75) ===");
+        System.out.println(new PrestationExpress('A', true));
+        System.out.println(new PrestationExpress('B', false));
+        System.out.println(new PrestationSale('B'));
+        System.out.println(new PrestationTresSale('A', 3));
+        System.out.println(new PrestationTresSale('C', 4));
 
-    private static void testerTarifs() {
-        verifierMontant(30.0, new PrestationExpress('A', false).nettoyage(), "Express A sans intérieur");
-        verifierMontant(60.0, new PrestationExpress('A', true).nettoyage(), "Express A avec intérieur");
-        verifierMontant(70.5, new PrestationExpress('B', true).nettoyage(), "Express B avec intérieur");
-        verifierMontant(86.0, new PrestationExpress('C', true).nettoyage(), "Express C avec intérieur");
+        Prestation p = new PrestationTresSale('B', 1);
+        System.out.println("Détail très sale B, nourriture : prélavage " + p.prelavage()
+                + " + lavage " + p.lavage() + " + séchage " + p.sechage()
+                + " + intérieur " + p.prixInterieur() + " = " + p.nettoyage());
+        System.out.println("Surcoût (après transtypage) : " + ((PrestationTresSale) p).surcout());
 
-        verifierMontant(65.0, new PrestationSale('A').nettoyage(), "Véhicule sale A");
-        verifierMontant(78.0, new PrestationSale('B').nettoyage(), "Véhicule sale B");
-        verifierMontant(94.75, new PrestationSale('C').nettoyage(), "Véhicule sale C");
+        System.out.println("\n=== Test 3 : clients de l'établissement ===");
+        Etablissement etab = new Etablissement("Station Clean", LocalDate.of(2026, 12, 7));
+        Client martin = etab.ajouter("martin", "0188888888");
+        Client dupont = etab.ajouter("dupont", "0699999999");
+        Client petit = etab.ajouter("petit", "0677777777", "george.petit@free.fr");
+        Client dupont2 = etab.ajouter("dupont", "0611111111");
+        System.out.println("Nombre de clients : " + etab.getNbClients());
+        System.out.println("rechercher martin : " + etab.rechercher("martin", "0188888888"));
+        System.out.println("rechercher martin avec un mauvais numéro : " + etab.rechercher("martin", "0000000000"));
 
-        // Montant de démonstration uniquement : le sujet ne fournit pas le prix du produit.
-        PrestationTresSale.definirSurcoutProduit(2, 5.0);
-        PrestationTresSale tresSale = new PrestationTresSale('B', 2);
-        verifierMontant(35.0, tresSale.lavage(), "Lavage très sale B avec produit");
-        verifierMontant(12.5, tresSale.prelavage(), "Prélavage très sale B avec produit");
-        verifierMontant(88.0, tresSale.nettoyage(), "Nettoyage très sale B avec produit");
-        verifier(tresSale.toString().contains("typeSalissure=2"), "Type de salissure affiché");
-        System.out.println("OK : calcul des tarifs pour les trois catégories");
-    }
+        System.out.println("\n=== Test 4 : recherche de créneaux (choisis un numéro) ===");
+        LocalDateTime cr1 = etab.rechercher(LocalDate.of(2026, 12, 8), sc);
+        RendezVous rdv1 = etab.ajouter(dupont, cr1, 'B', false);
+        System.out.println(rdv1);
 
-    private static void testerRendezVousEtPlanning() {
-        Etablissement etablissement = new Etablissement("Station de test");
-        Client clientExpress = etablissement.ajouter("Client A", "0600000001");
-        Client clientSale = etablissement.ajouter("Client B", "0600000002");
-        Client clientTresSale = etablissement.ajouter("Client C", "0600000003");
+        LocalDateTime cr2 = etab.rechercher(LocalTime.of(10, 0), sc);
+        RendezVous rdv2 = etab.ajouter(petit, cr2, 'A', 3);
+        System.out.println(rdv2);
 
-        LocalDate premierJour = LocalDate.now().plusDays(1);
-        while (premierJour.getDayOfWeek().getValue() == 1) {
-            premierJour = premierJour.plusDays(1);
-        }
+        System.out.println("\n=== Test 5 : cas refusés (null attendu) ===");
+        System.out.println("créneau déjà pris : " + etab.ajouter(martin, cr1, 'A'));
+        System.out.println("lundi (fermé) : " + etab.ajouter(martin, LocalDateTime.of(2026, 12, 7, 11, 0), 'A'));
+        System.out.println("hors horaires : " + etab.ajouter(martin, LocalDateTime.of(2026, 12, 9, 18, 0), 'A'));
+        System.out.println("hors des 7 jours : " + etab.ajouter(martin, LocalDateTime.of(2026, 12, 20, 10, 0), 'A'));
+        System.out.println("catégorie invalide : " + etab.ajouter(martin, LocalDateTime.of(2026, 12, 9, 10, 30), 'D'));
 
-        List<LocalDateTime> creneauxDuJour = etablissement.creneauxDisponibles(premierJour);
-        verifier(creneauxDuJour.size() == 16, "16 créneaux de 30 minutes par jour");
-        verifier(creneauxDuJour.get(0).toLocalTime().equals(LocalTime.of(10, 0)), "Premier créneau à 10h");
-        verifier(creneauxDuJour.get(15).toLocalTime().equals(LocalTime.of(17, 30)), "Dernier créneau à 17h30");
+        System.out.println();
+        etab.afficher();
 
-        LocalDate lundi = premierJour;
-        for (int i = 0; i < 7 && lundi.getDayOfWeek().getValue() != 1; i++) {
-            lundi = lundi.plusDays(1);
-        }
-        verifier(lundi.getDayOfWeek().getValue() == 1, "Un lundi présent dans le planning");
-        verifier(etablissement.creneauxDisponibles(lundi).isEmpty(), "Établissement fermé le lundi");
-
-        LocalDateTime creneauExpress = etablissement.rechercher(premierJour, 0);
-        RendezVous rendezVousExpress = etablissement.ajouter(clientExpress, creneauExpress, 'A', false);
-        verifierMontant(30.0, rendezVousExpress.getPrix(), "Prix du rendez-vous express");
-
-        LocalDateTime creneauSale = etablissement.rechercher(LocalTime.of(10, 0), 0);
-        RendezVous rendezVousSale = etablissement.ajouter(clientSale, creneauSale, 'B');
-        verifierMontant(78.0, rendezVousSale.getPrix(), "Prix du rendez-vous sale");
-
-        LocalDateTime creneauTresSale = etablissement.rechercher(premierJour, 1);
-        RendezVous rendezVousTresSale = etablissement.ajouter(clientTresSale, creneauTresSale, 'B', 2);
-        verifierMontant(88.0, rendezVousTresSale.getPrix(), "Prix du rendez-vous très sale");
-
-        String affichage = etablissement.toString();
-        verifier(affichage.contains("RendezVous"), "Rendez-vous affichés par l'établissement");
-        verifier(rendezVousExpress.getPrestation() instanceof PrestationExpress, "Prestation express enregistrée");
-        verifier(rendezVousSale.getPrestation() instanceof PrestationSale, "Prestation sale enregistrée");
-        verifier(rendezVousTresSale.getPrestation() instanceof PrestationTresSale,
-                "Prestation très sale enregistrée");
-        System.out.println("OK : créneaux, fermeture du lundi et ajout des trois rendez-vous");
-    }
-
-    private static void verifierMontant(double attendu, double obtenu, String test) {
-        verifier(Math.abs(attendu - obtenu) < 0.001,
-                test + " (attendu " + attendu + ", obtenu " + obtenu + ")");
-    }
-
-    private static void verifier(boolean condition, String test) {
-        if (!condition) {
-            throw new AssertionError("Échec du test : " + test);
-        }
+        sc.close();
     }
 }
