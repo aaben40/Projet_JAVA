@@ -8,7 +8,6 @@ public class Main {
         testerClients();
         testerTarifs();
         testerRendezVousEtPlanning();
-        System.out.println("Tous les tests de la partie 1 sont réussis.");
     }
 
     private static void testerClients() {
