@@ -1,5 +1,11 @@
+/*
+ * Auteurs : Adam Ben Amar, Ismaël Gahlouzi, Youssouf Gaye et Othman Errafyqy - BDML 2
+ */
+package stationLavage;
+
 public class PrestationExpress extends Prestation {
-    private final boolean nettoyerInterieur;
+
+    private boolean nettoyerInterieur;
 
     public PrestationExpress(char categorie, boolean nettoyerInterieur) {
         super(categorie);
@@ -12,12 +18,17 @@ public class PrestationExpress extends Prestation {
 
     @Override
     public double nettoyage() {
-        return lavage() + sechage() + (nettoyerInterieur ? nettoyageInterieur() : 0.0);
+        double prix = super.nettoyage();
+        if (nettoyerInterieur) {
+            prix = prix + prixInterieur();
+        }
+        return prix;
     }
 
     @Override
     public String toString() {
-        return "PrestationExpress{categorie=" + getCategorie()
-                + ", nettoyerInterieur=" + nettoyerInterieur + "}";
+        String interieur = nettoyerInterieur ? "oui" : "non";
+        return "Prestation express, catégorie " + getCategorie() + ", intérieur : " + interieur
+                + ", prix : " + nettoyage() + " €";
     }
 }
