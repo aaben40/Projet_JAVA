@@ -1,3 +1,5 @@
+## Groupe
+Othman ERRAFYQY, Youssouf GAYE, Ismael GAHLOUZI, Emmanueli David Valle MVOULA MOUKOUYOU
 ## Structure
 
 ```text
