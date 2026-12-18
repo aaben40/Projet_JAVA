@@ -8,6 +8,8 @@ public class Main {
         testerClients();
         testerTarifs();
         testerRendezVousEtPlanning();
+        System.out.println("\nTest de l'affichage des objets avec toString() :");
+        afficherToStringDisponibles();
     }
 
     private static void testerClients() {
@@ -93,6 +95,32 @@ public class Main {
         verifier(rendezVousTresSale.getPrestation() instanceof PrestationTresSale,
                 "Prestation très sale enregistrée");
         System.out.println("OK : créneaux, fermeture du lundi et ajout des trois rendez-vous");
+    }
+
+    private static void afficherToStringDisponibles() {
+        System.out.println("\n--- Affichage des objets avec toString() ---");
+
+        Etablissement etablissement = new Etablissement("Station Auto Pro");
+        Client client = etablissement.ajouter("Dupont", "0600000000", "dupont@example.com");
+
+        Prestation express = new PrestationExpress('A', true);
+        Prestation sale = new PrestationSale('B');
+        PrestationTresSale.definirSurcoutProduit(2, 5.0);
+        Prestation tresSale = new PrestationTresSale('C', 2);
+
+        LocalDate jour = LocalDate.now().plusDays(1);
+        if (jour.getDayOfWeek().getValue() == 1) {
+            jour = jour.plusDays(1);
+        }
+        LocalDateTime creneau = etablissement.rechercher(jour, 0);
+        RendezVous rendezVous = etablissement.ajouter(client, creneau, 'A', true);
+
+        System.out.println("Client : " + client.toString());
+        System.out.println("Etablissement : " + etablissement.toString());
+        System.out.println("Prestation express : " + express.toString());
+        System.out.println("Prestation sale : " + sale.toString());
+        System.out.println("Prestation très sale : " + tresSale.toString());
+        System.out.println("Rendez-vous : " + rendezVous.toString());
     }
 
     private static void verifierMontant(double attendu, double obtenu, String test) {
